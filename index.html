@@ -76,6 +76,9 @@
   .opt.wrong{border-color:var(--no);background:rgba(255,90,106,.16)}
   .exp{margin-top:14px;padding:12px 14px;border-radius:10px;font-size:14px;line-height:1.55;
     background:var(--card2);border-left:4px solid var(--pri)}
+  /* 해설 그림 (exfig.js) — 그림 안에 흰 종이가 들어 있다 */
+  .exfig{margin-top:12px;display:grid;gap:14px}
+  .exfig figure.fig{max-width:520px;width:100%}
 
   .navrow{display:flex;gap:10px;margin-top:16px}
   .navrow .btn{flex:1}
@@ -255,6 +258,10 @@
   }, 60);
 })();
 </script>
+<!-- 해설 그림 — 공용 도우미(fig.js) · 개념게임 그림 사본(figs.js) · 해설 연결 규칙(exfig.js) -->
+<script src="https://hongyul67-cpu.github.io/links/fig.js"></script>
+<script src="figs.js"></script>
+<script src="exfig.js"></script>
 <script src="app.js"></script>
 <!-- 공용 기록 초기화 (교실 공용 PC용) -->
 <script src="https://hongyul67-cpu.github.io/links/reset.js"></script>
@@ -291,7 +298,12 @@
       sub:'요점 → <b>발문</b> → 퀴즈 → 정답을 하나씩 엽니다. 화면 어디든 바로 판서됩니다.<br>'+
           '요점 속 <b>파란 빈칸</b>은 눌러야 답이 보입니다.',
       menu: menu,
-      fig: function(s){ return (s.fig && LF[s.fig]) ? LF[s.fig]() : ''; }
+      /* pic — 해설 그림(figs.js)을 슬라이드에도. figq:1 이면 정답 이름표(ans)를 ? 로 가린다 */
+      fig: function(s){
+        if (s.fig && LF[s.fig]) return LF[s.fig]();
+        if (s.pic && window.FIG && FIG.has(s.pic)) return FIG.figure(s.pic, s.figq ? { labels:false } : {});
+        return '';
+      }
     });
   };
 })();

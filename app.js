@@ -345,7 +345,9 @@ function openReview() {
       q.subjName + ' · ' + (q.unit || '') + '</div>' +
       '<div class="qtext" style="font-size:16px">' + q.q + '</div>' +
       '<div class="opts">' + opts + '</div>' +
-      '<div class="exp"><b>해설</b><br>' + q.ex + '</div></div>';
+      '<div class="exp"><b>해설</b><br>' + q.ex + '</div>' +
+      (window.EXFIG ? EXFIG.html({ subj: q.subj, q: q.q, a: q.opts[q.ans] && q.opts[q.ans].t, ex: q.ex }) : '') +
+      '</div>';
   }).join('');
 }
 
