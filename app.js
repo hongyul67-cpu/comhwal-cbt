@@ -363,3 +363,110 @@ function init() {
 // 데이터 스크립트가 늦게 로드될 수 있어 약간의 안전장치
 if (DATA.comp && DATA.excel && DATA.access) init();
 else window.addEventListener('load', init);
+
+/* =========================================================
+   교사용 시험지 PDF (links/print-exam.js)
+   ─────────────────────────────────────────────────────────
+   이 도구는 문항이 전부 자작이라 잠금이 없다. 그래서 교사인지 가리는
+   작은 표식 파일(teacher.enc, 문항 없음)을 교사 암호로 풀어 본다.
+     · 다른 잠금 도구에서 교사 암호로 연 적이 있으면 공용 칸(hong_pw_v1)으로 저절로 확인
+     · 아니면 시작 화면의 「🖨️ 시험지 PDF 만들기 (선생님용)」에서 암호를 넣는다
+   학생 주간 코드로는 풀리지 않는다(표식 안에 교사용만 있다).
+   시험지 묶음: 모의고사 1~4회(문제 은행을 겹치지 않게 넷으로) + 과목 전체 + 단원별.
+   원본 정답이 ①·②에 몰려 있어(①97 ②94 ③37 ④18) 인쇄할 때만 보기 순서를
+   문항마다 고정된 규칙으로 섞는다 — 같은 문항은 언제 뽑아도 같은 순서.
+   해설에는 보기 번호가 없어 섞어도 어긋나지 않는다.
+   ========================================================= */
+(function () {
+  var SHARED_KEY = 'hong_pw_v1';
+  var TCH = false;
+
+  function b64(x) { return Uint8Array.from(atob(x), function (c) { return c.charCodeAt(0); }); }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+
+  /* teacher.enc 를 이 암호로 풀어 role 이 teacher 인지 본다 */
+  function checkPw(pw) {
+    return fetch('teacher.enc', { cache: 'no-store' }).then(function (r) { return r.json(); })
+      .then(function (b) {
+        return crypto.subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveKey'])
+          .then(function (base) {
+            return crypto.subtle.deriveKey({ name: 'PBKDF2', salt: b64(b.kdf.salt), iterations: b.kdf.iter, hash: 'SHA-256' },
+              base, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+          })
+          .then(function (kek) {
+            var i = 0;
+            function next() {
+              if (i >= b.keys.length) return false;
+              var k = b.keys[i++];
+              return crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64(k.iv) }, kek, b64(k.blob))
+                .then(function (p) { return JSON.parse(new TextDecoder().decode(p)).role === 'teacher'; }, next);
+            }
+            return next();
+          });
+      })
+      .catch(function () { return false; });
+  }
+
+  function paint() {
+    var box = $('tchBox');
+    if (box) box.classList.toggle('hidden', TCH);
+    if (window.PrintExam) PrintExam.refresh();
+  }
+
+  /* 같은 문항은 늘 같은 순서 — 문항 글로 만든 수로 정답 자리를 정한다 */
+  function hash(s) { var h = 2166136261; for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
+  function item(x) {
+    var t = hash(x.q) % 4, rest = x.o.filter(function (_, i) { return i !== x.a; }), o = [];
+    for (var i = 0, r = 0; i < 4; i++) o.push(i === t ? x.o[x.a] : rest[r++]);
+    var fig = window.EXFIG ? EXFIG.html({ subj: x.subj, q: x.q, a: x.o[x.a], ex: x.ex }) : '';
+    return { q: esc(x.q), o: o.map(esc), a: t, e: esc(x.ex) + fig };
+  }
+
+  if (window.PrintExam) PrintExam.attach({
+    tool: '컴퓨터활용능력 1급 필기', mount: '#pePrint',
+    isTeacher: function () { return TCH; },
+    sets: function () {
+      var out = [], pools = SUBJECTS.map(function (s) { return poolOf(s.key); });
+      for (var k = 0; k < 4; k++) {
+        var items = [], cnt = [];
+        pools.forEach(function (p, si) {
+          var part = p.filter(function (_, i) { return i % 4 === k; });
+          cnt.push(SUBJECTS[si].label + ' ' + part.length);
+          items = items.concat(part.map(item));
+        });
+        out.push({ id: 'mock' + (k + 1), title: '모의고사 ' + (k + 1) + '회', sub: cnt.join(' · ') + '문항',
+          group: '📝 모의고사 (문제 은행을 겹치지 않게 넷으로)', items: items });
+      }
+      SUBJECTS.forEach(function (s, si) {
+        var g = '📚 ' + s.label + ' ' + s.name;
+        out.push({ id: s.key + ':all', title: s.label + ' ' + s.name + ' — 전체', group: g, items: pools[si].map(item) });
+        ((DATA[s.key] && DATA[s.key].units) || []).forEach(function (u, ui) {
+          var list = pools[si].filter(function (x) { return x.unit === u.name; });
+          if (list.length) out.push({ id: s.key + ':' + ui, title: s.label + ' ' + u.name, group: g, items: list.map(item) });
+        });
+      });
+      return out;
+    }
+  });
+
+  function boot() {
+    var open = $('tchOpen'), form = $('tchForm'), inp = $('tchPw'), go = $('tchGo'), msg = $('tchMsg');
+    if (open) open.onclick = function () { form.classList.toggle('hidden'); if (!form.classList.contains('hidden')) inp.focus(); };
+    if (go) go.onclick = function () {
+      var pw = inp.value.replace(/\s+/g, '');
+      if (!pw) { inp.focus(); return; }
+      msg.textContent = '확인하는 중…';
+      checkPw(pw).then(function (ok) {
+        if (!ok) { msg.textContent = '선생님 암호가 아니에요. (학생 코드로는 시험지를 만들 수 없어요)'; return; }
+        TCH = true; inp.value = ''; msg.textContent = '';
+        try { localStorage.setItem(SHARED_KEY, pw); } catch (e) {}   // 다른 잠금 도구와 같은 공용 칸
+        paint();
+      });
+    };
+    if (inp) inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') go.click(); });
+    var saved = null; try { saved = localStorage.getItem(SHARED_KEY); } catch (e) {}
+    paint();
+    if (saved) checkPw(saved).then(function (ok) { if (ok) { TCH = true; paint(); } });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
+})();
