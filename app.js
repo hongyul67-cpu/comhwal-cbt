@@ -81,6 +81,7 @@ function startReviewExam() {
   exam = { qs: shuffle(pool).map(makeQ), idx: 0, minutes: mins, deadline: 0, timer: null, startTime: Date.now(), isReview: true, title: '오답 다시 풀기' };
   exam.deadline = Date.now() + mins * 60000;
   if (window.CBTExam) return cbtRun();
+  if (window.CBTHome) CBTHome.hide();   // 공용 시험 화면을 못 불러왔을 때 — 예전 시험 화면이 첫 화면 밑에 깔리지 않게
   hide('start'); hide('result'); hide('review'); show('exam');
   $('totalCnt').textContent = exam.qs.length;
   startTimer();
@@ -96,7 +97,9 @@ var MODES = [
   { nm: '데이터베이스만', ds: '20문항 · 20분', counts: { access: 20 }, min: 20 },
 ];
 function renderStart() {
-  hide('loading'); hide('exam'); hide('result'); hide('review'); show('start');
+  hide('loading'); hide('exam'); hide('result'); hide('review');
+  if (window.CBTHome) { hide('start'); return homeRender(); }   // 공용 첫 화면 틀(links/cbt-home.js). 못 불러오면 아래 예전 화면
+  show('start');
   var box = $('modeList'); box.innerHTML = '';
   // 누적 오답이 있으면 맨 위에 복습 카드
   var wn = loadWrong().length;
@@ -120,6 +123,65 @@ function renderStart() {
   });
 }
 
+/* ---------- 첫 화면 — 공용 틀 links/cbt-home.js ----------
+   11개 CBT 도구가 같은 배치·같은 밝은 색(시험 화면과 같음)을 쓴다. 내용과 단추가 할 일만 여기서 넘긴다.
+   예전 #start 화면은 지우지 않는다 — 틀을 못 불러오면 그대로 쓴다.
+   교사 칸(시험지 PDF 자리 #pePrint · 교사 암호 칸 #tchBox)은 예전 요소를 그대로 옮겨 담는다(nodes) —
+   아래 교사 확인 코드가 id 로 이벤트를 걸어 두었으므로 새로 만들지 않는다(id 두 벌 함정 없음). */
+function homeRender() {
+  var wn = loadWrong().length, rk = null;
+  try { if (window.Rank) rk = Rank.get(); } catch (e) { }
+  var modes = [
+    { id: 'learn', kind: 'learn', icon: '📘', title: '개념 먼저 배우기', desc: '컴활 1급 필기 개념게임 — 단원별로 정답을 보며 익혀요',
+      href: 'https://hongyul67-cpu.github.io/comhwal/' },
+    { id: 'practice', kind: 'practice', icon: '✏️', title: '바로 채점 연습', desc: '3과목 30문항 · 시간 제한 없음 · 고르면 바로 정답·해설',
+      onClick: startPractice },
+    { id: 'exam', kind: 'exam', icon: '🎲', title: '실전 모의고사', desc: MODES[0].ds + ' · 합격 판정', primary: true,
+      onClick: function () { startExam(MODES[0]); } },
+    { id: 'review', kind: 'review', icon: '🔁', title: '오답 다시 풀기',
+      desc: wn ? '회차를 넘어 쌓인 오답 · 맞히면 목록에서 빠져요' : '아직 쌓인 오답이 없어요', badge: wn ? wn + '문항' : '', disabled: !wn,
+      onClick: startReviewExam }
+  ];
+  var secs = [];
+  secs.push({ id: 'random', type: 'list', title: '🎯 하프 · 과목별 모의고사', desc: '문제 은행에서 랜덤으로 · 시간 제한 있음', items: [
+    { id: 'half', kind: 'exam', title: MODES[1].nm, meta: MODES[1].ds, onClick: function () { startExam(MODES[1]); } },
+    { id: 'subj1', kind: 'exam', title: '1과목 ' + MODES[2].nm, meta: MODES[2].ds, onClick: function () { startExam(MODES[2]); } },
+    { id: 'subj2', kind: 'exam', title: '2과목 ' + MODES[3].nm, meta: MODES[3].ds, onClick: function () { startExam(MODES[3]); } },
+    { id: 'subj3', kind: 'exam', title: '3과목 ' + MODES[4].nm, meta: MODES[4].ds, onClick: function () { startExam(MODES[4]); } }
+  ] });
+  secs.push({ id: 'files', type: 'list', title: '📎 자료', items: [
+    { id: 'xlsx', kind: 'link', title: '📗 엑셀 예제파일 내려받기', meta: '이론 체험 + 실기 예제 — 내려받아 엑셀에서 바로 연습',
+      href: 'https://hongyul67-cpu.github.io/comhwal-excel/excel-files.html', target: '_blank' }
+  ] });
+
+  CBTHome.render({
+    tool: '컴퓨터활용능력 1급 필기', icon: '💻', sub: 'CBT 모의고사 · 실제 시험처럼 풀고 과락·합격까지 자동 판정',
+    stats: [{ value: '3과목', label: '컴퓨터·엑셀·액세스' }, { value: '60문항', label: '과목당 20문항' }, { value: '60분', label: '제한 시간' },
+            { value: '60점', label: '합격(과락 40)' }].concat(rk && rk.tier ? [{ value: rk.tier.full || rk.tier.name, label: '내 계급', sub: (rk.rp || 0) + ' RP' }] : []),
+    notice: '📌 <b>2027 출제기준(2027-01-01~) 반영</b> — 운영체제는 <b>Windows 11</b>, 1과목에 <b>「인공지능(AI) 기초」</b> 단원이 새로 생겼고 멀티미디어는 용어만 남았어요. 오피스는 2021 그대로예요.',
+    modes: modes,
+    sections: secs,
+    teacher: {
+      html: '<div class="ch-row"><button type="button" class="ch-btn" data-ch="slides" id="slidesBtn">📽️ 수업 슬라이드 열기</button></div>',
+      nodes: [$('pePrint'), $('tchBox')],
+      after: function (el) { el.querySelector('#slidesBtn').onclick = function () { var b = $('openBoard'); if (b) b.click(); }; }
+    },
+    foot: '문제 은행은 <b>컴활 1급 필기 개념게임</b>과 공유됩니다.<br>합격 기준 — 매 과목 100점 만점 환산 · 한 과목이라도 <b>40점 미만이면 과락</b> · 과락 없이 <b>평균 60점 이상</b>이면 합격'
+  });
+  if (window.PrintExam) PrintExam.refresh();
+}
+
+/* 바로 채점 연습 — 공용 시험 화면의 연습 모드(practice). 고르면 그 자리에서 맞음/틀림·해설, 문항마다 채점 1회.
+   틀린 문항은 누적 오답에 쌓인다(오답 다시 풀기). 계급 점수(RP)는 주지 않는다 — 실전·하프·과목별·오답에서만. */
+var PRACTICE = { nm: '바로 채점 연습', counts: { comp: 10, excel: 10, access: 10 } };
+function startPractice() {
+  if (!window.CBTExam) { alert('연습 화면을 불러오지 못했습니다. 새로고침해 주세요.'); return; }
+  exam = buildExam(PRACTICE.counts, 0);
+  exam.title = PRACTICE.nm; exam.isPractice = true;
+  if (!exam.qs.length) { alert('문제를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.'); return; }
+  cbtRun();
+}
+
 /* ---------- 시험 진행 ---------- */
 function startExam(m) {
   exam = buildExam(m.counts, m.min);
@@ -127,6 +189,7 @@ function startExam(m) {
   if (!exam.qs.length) { alert('문제를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.'); return; }
   exam.deadline = Date.now() + m.min * 60000;
   if (window.CBTExam) return cbtRun();
+  if (window.CBTHome) CBTHome.hide();   // 공용 시험 화면을 못 불러왔을 때 — 예전 시험 화면이 첫 화면 밑에 깔리지 않게
   hide('start'); hide('result'); hide('review'); show('exam');
   $('totalCnt').textContent = exam.qs.length;
   startTimer();
@@ -135,20 +198,21 @@ function startExam(m) {
 /* 시험·결과 화면은 공용 cbt-exam.js (11개 CBT 도구가 같은 모양, 실제 시험장 형식).
    채점 뒤 기록(누적 오답·계급·결과 제출)은 이 파일이 그대로 한다. 못 불러오면 아래 예전 화면 */
 function cbtRun() {
-  var ex = exam, rev = !!ex.isReview;
+  var ex = exam, rev = !!ex.isReview, prac = !!ex.isPractice;
   hide('start'); hide('result'); hide('review'); hide('exam');
   CBTExam.start({
-    tool: '컴퓨터활용능력 1급 필기', title: ex.title || '모의고사',
+    tool: '컴퓨터활용능력 1급 필기', title: ex.title || '모의고사', practice: prac,
     items: ex.qs.map(function (q, i) {
       return { q: q.q, o: q.opts.map(function (o) { return o.t; }), a: q.ans, subject: q.subjName, no: i + 1,
         e: q.ex + (window.EXFIG ? EXFIG.html({ subj: q.subj, q: q.q, a: q.opts[q.ans] && q.opts[q.ans].t, ex: q.ex }) : '') };
     }),
-    minutes: ex.minutes, calc: true,
-    pass: rev ? false : { score: PASS_AVG, subjectMin: FAIL_UNDER, by: 'subjectAvg' },
+    minutes: prac ? undefined : ex.minutes, calc: true,
+    pass: (rev || prac) ? false : { score: PASS_AVG, subjectMin: FAIL_UNDER, by: 'subjectAvg' },
     subjects: SUBJECTS.map(function (s) { return s.name; }),
     retryText: rev ? '오답 다시 풀기' : '새 문제로 다시',
     onRetry: function () {
       if (rev) { if (loadWrong().length) startReviewExam(); else renderStart(); return; }
+      if (prac) { startPractice(); return; }
       startExam(MODES.filter(function (m) { return m.nm === ex.title; })[0] || MODES[0]);
     },
     onExit: function () { renderStart(); },
@@ -157,10 +221,12 @@ function cbtRun() {
       ex.qs.forEach(function (q, i) { q.sel = r.answers[i] == null ? null : r.answers[i]; });
       ex.result = grade();
       ex.durationSec = r.sec;
-      recordWrongs(ex.qs);          // 누적 오답 갱신(맞힌 건 제거, 틀린 건 추가)
+      // 누적 오답 갱신(맞힌 건 제거, 틀린 건 추가). 연습은 중간에 끝낼 수 있어 고른 문항만 — 안 푼 문항까지 오답으로 쌓지 않는다
+      recordWrongs(prac ? ex.qs.filter(function (q) { return q.sel !== null; }) : ex.qs);
       var res = ex.result;
-      if (window.RankKit) RankKit.award(Math.round(res.avg || (res.totalCorrect / res.totalQ * 100)), '컴활 1급 필기');
-      return { html: (rev ? '<div style="font-size:14px;margin-bottom:6px">맞힌 문제는 오답 목록에서 빠졌어요 · 남은 오답 <b style="color:#c2410c">' + loadWrong().length + '문항</b></div>' : '') +
+      if (window.RankKit && !prac) RankKit.award(Math.round(res.avg || (res.totalCorrect / res.totalQ * 100)), '컴활 1급 필기');
+      return { html: (prac ? '<div style="font-size:14px;margin-bottom:6px">틀린 문제는 <b>오답 다시 풀기</b>에 쌓였어요 · 쌓인 오답 <b style="color:#c2410c">' + loadWrong().length + '문항</b></div>' : '') +
+        (rev ? '<div style="font-size:14px;margin-bottom:6px">맞힌 문제는 오답 목록에서 빠졌어요 · 남은 오답 <b style="color:#c2410c">' + loadWrong().length + '문항</b></div>' : '') +
         submitBtnHtml() };
     }
   });
@@ -352,8 +418,8 @@ function submitResult() {
     durationSec: exam.durationSec,
     labels: { score: '평균점수', correct: '맞힘', total: '문항수' },
     mode: '컴활 1급 필기 — ' + (exam.title || '모의고사') +
-          (exam.isReview ? ' (복습)' : (r.pass ? ' (합격)' : ' (불합격)')),
-    extra: ['필기 모의고사 응시'],
+          (exam.isReview ? ' (복습)' : exam.isPractice ? ' (연습)' : (r.pass ? ' (합격)' : ' (불합격)')),
+    extra: [exam.isPractice ? '필기 바로 채점 연습' : '필기 모의고사 응시'],
     wrong: rcWrongList(),
   });
 }

@@ -6,6 +6,8 @@
 <script src="https://hongyul67-cpu.github.io/links/fixorder.js"></script>
 <script src="https://hongyul67-cpu.github.io/links/print-exam.js"></script>
 <script src="https://hongyul67-cpu.github.io/links/cbt-exam.js"></script>
+<!-- 첫 화면은 공용 틀(11개 CBT 도구가 같은 배치·같은 밝은 색). 못 불러오면 아래 #start 예전 화면 -->
+<script src="https://hongyul67-cpu.github.io/links/cbt-home.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>컴활 1급 필기 CBT 모의고사</title>
 <style>
@@ -119,6 +121,13 @@
   .reviewitem{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:12px;text-align:left}
   .footer{text-align:center;color:var(--tx2);font-size:12px;margin-top:26px;line-height:1.6}
   .loading{text-align:center;color:var(--tx2);padding:40px}
+  /* 공용 첫 화면 틀(밝은 바탕)의 교사 칸으로 옮겨 온 예전 요소(#tchBox 암호 칸) — 어두운 색 변수를 밝은 쪽으로 */
+  .ch-root .ch-teacher{--tx2:#3d4a5c;--card2:#fff;--line:#cfd6e0;--pri:#24324a}
+  .ch-root #tchBox{text-align:left!important;margin-top:10px!important}
+  .ch-root #tchOpen{padding:6px 0!important;font-weight:700}
+  .ch-root #tchForm{margin:6px 0 0!important}
+  /* 틀이 떠 있는 동안 .wrap 은 비어 있다 — 아래 빈 여백을 없앤다 */
+  html.ch-on .wrap{padding:0}
 </style>
 </head>
 <body>
