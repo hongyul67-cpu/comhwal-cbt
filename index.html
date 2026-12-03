@@ -124,6 +124,10 @@
   /* 공용 첫 화면 틀(밝은 바탕)의 교사 칸으로 옮겨 온 예전 요소(#tchBox 암호 칸) — 어두운 색 변수를 밝은 쪽으로 */
   .ch-root .ch-teacher{--tx2:#3d4a5c;--card2:#fff;--line:#cfd6e0;--pri:#24324a}
   .ch-root #tchBox{text-align:left!important;margin-top:10px!important}
+  /* 시험 잠금 칸(이번 주 코드) 안내 글 */
+  .ch-root .lk-m{color:#5a6878;font-size:13px;margin-top:8px;line-height:1.6}
+  .ch-root .lk-m:empty{display:none}
+  .ch-root .lk-m.bad{color:#c92a2a} .ch-root .lk-m.ok{color:#1e7b34}
   .ch-root #tchOpen{padding:6px 0!important;font-weight:700}
   .ch-root #tchForm{margin:6px 0 0!important}
   /* 틀이 떠 있는 동안 .wrap 은 비어 있다 — 아래 빈 여백을 없앤다 */
@@ -166,12 +170,12 @@
         style="background:none;border:none;color:var(--tx2);font-size:13px;cursor:pointer;padding:6px">
         📽️ 수업 슬라이드 열기 (선생님용) →</button>
     </div>
-    <!-- 교사용 시험지 PDF — 잠금이 없는 도구라 교사 암호를 따로 확인한다(app.js 끝) -->
+    <!-- 교사용 시험지 PDF — 선생님 암호로 열었을 때만(app.js 끝 「시험 잠금」 lock.enc) -->
     <div id="pePrint" style="margin-top:8px"></div>
     <div id="tchBox" class="hidden" style="text-align:center;margin-top:4px">
       <button type="button" id="tchOpen"
         style="background:none;border:none;color:var(--tx2);font-size:13px;cursor:pointer;padding:6px">
-        🖨️ 시험지 PDF 만들기 (선생님용) →</button>
+        🖨️ 선생님 암호로 열기 (시험지 PDF · 이번 주 학생 코드) →</button>
       <div id="tchForm" class="hidden" style="margin:6px auto 0;max-width:340px">
         <div style="display:flex;gap:6px">
           <input id="tchPw" type="password" autocomplete="off" placeholder="선생님 암호"
