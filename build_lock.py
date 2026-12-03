@@ -12,6 +12,7 @@
 #   이 파일은 다른 잠금 도구와 같은 꼴로 암호마다 표식을 감싼다 —
 #     교사용 1개   {"role":"teacher", "ms":시크릿, "prefix":...}  → 화면에 이번 주 학생 코드를 계산해 보여 줌
 #     학생용 260주 {"role":"student", "nbf":월요일, "exp":다음 월요일}  → 그 주에만 열림
+#     학기 교사   {"role":"teacher", "sem":"2027-1", "codes":{월요일:학생 코드}}  → 시크릿 없음, 그 학기만(_weekly/weekly.py)
 #   감싼 것들은 순서를 섞어 어느 것이 교사용인지 알 수 없다. 기간은 암호문 안에 있다.
 #
 #   예전 teacher.enc(교사용만 들어 있던 표식)를 대신한다.
@@ -60,7 +61,10 @@ def main():
     for n, d0, d1, c in sheet:
         keys.append(wrap(c, {"role": "student", "label": d0.isoformat(),
                              "nbf": d0.isoformat(), "exp": d1.isoformat()}))
-    print(" 완료")
+    sems = weekly.teacher_sems(cfg)                      # 학기 교사 코드 — 시크릿 없이 그 학기 학생 코드 표만
+    for c, info in sems:
+        keys.append(wrap(c, info))
+    print(" 완료 (+ 학기 교사 코드 %d학기 %s ~ %s)" % (len(sems), sems[0][1]["sem"], sems[-1][1]["sem"]))
     secrets.SystemRandom().shuffle(keys)                 # 어느 것이 교사용인지 감춘다
 
     io.open(OUT, "w", encoding="utf-8").write(json.dumps({

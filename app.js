@@ -161,7 +161,7 @@ function homeRender() {
     stats: [{ value: '3과목', label: '컴퓨터·엑셀·액세스' }, { value: '60문항', label: '과목당 20문항' }, { value: '60분', label: '제한 시간' },
             { value: '60점', label: '합격(과락 40)' }].concat(rk && rk.tier ? [{ value: rk.tier.full || rk.tier.name, label: '내 계급', sub: (rk.rp || 0) + ' RP' }] : []),
     notice: '📌 <b>2027 출제기준(2027-01-01~) 반영</b> — 운영체제는 <b>Windows 11</b>, 1과목에 <b>「인공지능(AI) 기초」</b> 단원이 새로 생겼고 멀티미디어는 용어만 남았어요. 오피스는 2021 그대로예요.',
-    lock: open ? { open: true, title: teacher ? '시험 열림 — 선생님 암호' : '시험 열림 — 이번 주 코드' + (LOCK_INFO.exp ? ' (' + LOCK_INFO.exp.slice(5).replace('-', '/') + ' 전까지)' : '') } : {
+    lock: open ? { open: true, title: teacher ? (LOCK_INFO.sem ? '시험 열림 — ' + LOCK_INFO.sem + '학기 교사 코드' : '시험 열림 — 선생님 암호') : '시험 열림 — 이번 주 코드' + (LOCK_INFO.exp ? ' (' + LOCK_INFO.exp.slice(5).replace('-', '/') + ' 전까지)' : '') } : {
       title: '시험은 이번 주 코드를 넣어야 열려요',
       desc: '선생님께 받은 <b>이번 주 코드(8자리)</b>를 넣으세요. 한 번 넣으면 이 기기에서는 그 주 동안 그냥 열려요.<br>' +
             '<b>개념 먼저 배우기</b>·엑셀 예제파일은 코드 없이 볼 수 있어요.',
@@ -181,8 +181,8 @@ function homeRender() {
       nodes: [$('pePrint'), $('tchBox')],
       after: function (el) {
         el.querySelector('#slidesBtn').onclick = function () { var b = $('openBoard'); if (b) b.click(); };
-        if (teacher) lWeekCode(LOCK_INFO.ms, lMonday(new Date())).then(function (c) {
-          var w = el.querySelector('#tWeek'); if (w) w.textContent = c.slice(0, 4) + ' ' + c.slice(4);
+        if (teacher) weekNow().then(function (c) {
+          var w = el.querySelector('#tWeek'); if (w) w.textContent = c ? c.slice(0, 4) + ' ' + c.slice(4) : '–';
         });
       }
     },
@@ -501,11 +501,18 @@ else window.addEventListener('load', init);
    실패해도 공용 키는 지우지 않는다 — 다른 도구에서는 맞을 수 있다.
    문 역할이라 개발자 도구로는 넘을 수 있다(문항이 원래 공개라 상관없다).
    ========================================================= */
-var LOCK_KEY = 'ch1cbt_pw_v1', SHARED_KEY = 'hong_pw_v1';
+var LOCK_KEY = 'ch1cbt_pw_v1', SHARED_KEY = 'hong_pw_v1', SEM_KEY = 'hong_sem_v1';   // SEM_KEY 학기 교사 코드 — 도구 공용(학기 끝나면 저절로 안 맞음)
 var LOCK_INFO = null, LOCK_PENDING = null;
 function examOpen() { return !!LOCK_INFO; }
-function isTeacherNow() { return !!(LOCK_INFO && LOCK_INFO.role === 'teacher' && LOCK_INFO.ms); }
-window.__weekCodeNow = function () { return isTeacherNow() ? lWeekCode(LOCK_INFO.ms, lMonday(new Date())) : Promise.resolve(null); };   // 결과 화면(공용 cbt-exam.js)에 「이번 주 학생 코드」 한 줄 — 교사로 열었을 때만
+/* 교사 — 마스터 암호(시크릿 ms 가 들어 있음) 또는 학기 교사 코드(시크릿 대신 그 학기 학생 코드 표 codes) */
+function isTeacherNow() { return !!(LOCK_INFO && LOCK_INFO.role === 'teacher' && (LOCK_INFO.ms || LOCK_INFO.codes)); }
+function weekNow() {
+  if (!isTeacherNow()) return Promise.resolve(null);
+  var mon = lMonday(new Date());
+  if (LOCK_INFO.ms) return lWeekCode(LOCK_INFO.ms, mon);
+  return Promise.resolve(LOCK_INFO.codes[lIso(mon)] || null);
+}
+window.__weekCodeNow = weekNow;   // 결과 화면(공용 cbt-exam.js)에 「이번 주 학생 코드」 한 줄 — 교사로 열었을 때만
 
 function lb64(x) { return Uint8Array.from(atob(x), function (c) { return c.charCodeAt(0); }); }
 function lIso(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
@@ -570,6 +577,7 @@ function unlockLock(pw, quiet) {
       try {
         localStorage.setItem(LOCK_KEY, pw);
         if (!info.exp) localStorage.setItem(SHARED_KEY, pw);   // 만료되는 학생 코드는 공용 칸에 넣지 않는다
+        else if (info.role === 'teacher' && info.sem) localStorage.setItem(SEM_KEY, pw);   // 학기 교사 코드는 따로 — 한 번 넣으면 그 학기 동안 모든 도구가 교사로
       } catch (_) {}
       ['lockPw', 'tchPw'].forEach(function (id) { if ($(id)) $(id).value = ''; });
       lockPaint();
@@ -585,6 +593,7 @@ function unlockLock(pw, quiet) {
       else if (m === 'NOTYET') say('아직 쓸 수 없는 코드예요. ' + e.when + '부터 쓸 수 있어요.', 'bad');
       else say('코드가 맞지 않아요. 선생님께 받은 이번 주 코드(8자리)를 확인해 주세요.', 'bad');
       try { if (localStorage.getItem(LOCK_KEY) === pw) localStorage.removeItem(LOCK_KEY); } catch (_) {}   // 공용 키는 건드리지 않는다
+      try { if (m === 'EXPIRED' && localStorage.getItem(SEM_KEY) === pw) localStorage.removeItem(SEM_KEY); } catch (_) {}   // 끝난 학기 교사 코드는 어느 도구에서나 끝난 것
       return false;
     });
 }
@@ -659,7 +668,7 @@ function lockPaint() {
     if (inp) inp.addEventListener('keydown', function (e) { if (e.key === 'Enter' && !e.isComposing) go.click(); });
     lockPaint();
     var t = [];
-    try { var x = localStorage.getItem(LOCK_KEY), y = localStorage.getItem(SHARED_KEY); if (x) t.push(x); if (y && y !== x) t.push(y); } catch (e) {}
+    try { [LOCK_KEY, SHARED_KEY, SEM_KEY].forEach(function (k) { var v = localStorage.getItem(k); if (v && t.indexOf(v) < 0) t.push(v); }); } catch (e) {}
     (function next(i) { if (i < t.length) unlockLock(t[i], true).then(function (ok) { if (!ok) next(i + 1); }); })(0);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
