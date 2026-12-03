@@ -80,6 +80,7 @@ function startReviewExam() {
   var mins = Math.max(5, Math.ceil(pool.length * 0.75));
   exam = { qs: shuffle(pool).map(makeQ), idx: 0, minutes: mins, deadline: 0, timer: null, startTime: Date.now(), isReview: true, title: '오답 다시 풀기' };
   exam.deadline = Date.now() + mins * 60000;
+  if (window.CBTExam) return cbtRun();
   hide('start'); hide('result'); hide('review'); show('exam');
   $('totalCnt').textContent = exam.qs.length;
   startTimer();
@@ -125,10 +126,44 @@ function startExam(m) {
   exam.title = m.nm;                 // 활동 이름(실전/하프/과목별) — 시트의 '활동' 열과 루브릭 판정에 쓰인다
   if (!exam.qs.length) { alert('문제를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.'); return; }
   exam.deadline = Date.now() + m.min * 60000;
+  if (window.CBTExam) return cbtRun();
   hide('start'); hide('result'); hide('review'); show('exam');
   $('totalCnt').textContent = exam.qs.length;
   startTimer();
   renderQ();
+}
+/* 시험·결과 화면은 공용 cbt-exam.js (11개 CBT 도구가 같은 모양, 실제 시험장 형식).
+   채점 뒤 기록(누적 오답·계급·결과 제출)은 이 파일이 그대로 한다. 못 불러오면 아래 예전 화면 */
+function cbtRun() {
+  var ex = exam, rev = !!ex.isReview;
+  hide('start'); hide('result'); hide('review'); hide('exam');
+  CBTExam.start({
+    tool: '컴퓨터활용능력 1급 필기', title: ex.title || '모의고사',
+    items: ex.qs.map(function (q, i) {
+      return { q: q.q, o: q.opts.map(function (o) { return o.t; }), a: q.ans, subject: q.subjName, no: i + 1,
+        e: q.ex + (window.EXFIG ? EXFIG.html({ subj: q.subj, q: q.q, a: q.opts[q.ans] && q.opts[q.ans].t, ex: q.ex }) : '') };
+    }),
+    minutes: ex.minutes, calc: true,
+    pass: rev ? false : { score: PASS_AVG, subjectMin: FAIL_UNDER, by: 'subjectAvg' },
+    subjects: SUBJECTS.map(function (s) { return s.name; }),
+    retryText: rev ? '오답 다시 풀기' : '새 문제로 다시',
+    onRetry: function () {
+      if (rev) { if (loadWrong().length) startReviewExam(); else renderStart(); return; }
+      startExam(MODES.filter(function (m) { return m.nm === ex.title; })[0] || MODES[0]);
+    },
+    onExit: function () { renderStart(); },
+    onFinish: function (r) {
+      exam = ex;
+      ex.qs.forEach(function (q, i) { q.sel = r.answers[i] == null ? null : r.answers[i]; });
+      ex.result = grade();
+      ex.durationSec = r.sec;
+      recordWrongs(ex.qs);          // 누적 오답 갱신(맞힌 건 제거, 틀린 건 추가)
+      var res = ex.result;
+      if (window.RankKit) RankKit.award(Math.round(res.avg || (res.totalCorrect / res.totalQ * 100)), '컴활 1급 필기');
+      return { html: (rev ? '<div style="font-size:14px;margin-bottom:6px">맞힌 문제는 오답 목록에서 빠졌어요 · 남은 오답 <b style="color:#c2410c">' + loadWrong().length + '문항</b></div>' : '') +
+        submitBtnHtml() };
+    }
+  });
 }
 function startTimer() {
   clearInterval(exam.timer);
