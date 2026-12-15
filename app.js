@@ -55,6 +55,29 @@ var WKEY = 'comhwal_cbt_wrong_v1';
 function loadWrong() { try { return JSON.parse(localStorage.getItem(WKEY)) || []; } catch (e) { return []; } }
 function saveWrong(a) { try { localStorage.setItem(WKEY, JSON.stringify(a)); } catch (e) { } }
 function wkey(subj, qtext) { return subj + '|' + String(qtext).slice(0, 60); }
+// 문제은행의 문구가 바뀌어도 이전 오답을 같은 문항으로 복원한다.
+function migrateWrongQuestions() {
+  var list = loadWrong();
+  if (!list.length) return;
+  var aliases = Object.create(null);
+  SUBJECTS.forEach(function (subject) {
+    var data = DATA[subject.key];
+    (data && data.units || []).forEach(function (u) {
+      (u.quiz || []).forEach(function (item) {
+        if (item.previousQuestion) aliases[wkey(subject.key, item.previousQuestion)] = item.q.slice(0, 60);
+      });
+    });
+  });
+  var next = Object.create(null), changed = false;
+  list.forEach(function (w) {
+    var replacement = aliases[wkey(w.subj, w.q)];
+    if (replacement) { w.q = replacement; changed = true; }
+    next[wkey(w.subj, w.q)] = w;
+  });
+  if (changed) saveWrong(Object.values(next));
+}
+migrateWrongQuestions();
+
 function recordWrongs(qs) {
   var list = loadWrong();
   var map = {}; list.forEach(function (w) { map[wkey(w.subj, w.q)] = w; });
