@@ -378,8 +378,8 @@ var FIGS = (function () {
     cap: '누산기 — 가산기의 결과를 다시 받아 두는 곳. 3 + 4 + 5 를 하면 중간 결과 7 이 여기 머문다',
     draw: function () {
       var s = t(16, 22, '3 + 4 + 5 를 계산하는 중', { size: 15, b: 1 });
-      s += chip(40, 56, 130, 56, '', 'green') + t(105, 72, '누산기 (AC)', { a: 'm', size: 14, b: 1, halo: false }) + t(105, 96, '7', { a: 'm', size: 22, b: 1, c: C.green, halo: false });
-      s += chip(310, 56, 130, 56, '', 'blue') + t(375, 72, '다음 값', { a: 'm', size: 14, b: 1, halo: false }) + t(375, 96, '5', { a: 'm', size: 22, b: 1, c: C.blue, halo: false });
+      s += chip(40, 56, 130, 56, '', 'green') + t(105, 68, '누산기 (AC)', { a: 'm', size: 14, b: 1, halo: false }) + t(105, 96, '7', { a: 'm', size: 22, b: 1, c: C.green, halo: false });
+      s += chip(310, 56, 130, 56, '', 'blue') + t(375, 68, '다음 값', { a: 'm', size: 14, b: 1, halo: false }) + t(375, 96, '5', { a: 'm', size: 22, b: 1, c: C.blue, halo: false });
       s += F.poly([[160, 150], [320, 150], [290, 200], [190, 200]], { close: 1, fill: C.orangeL, c: C.orange, w: 1.8 }) + t(240, 174, '가산기', { a: 'm', size: 16, b: 1, halo: false });
       s += arrow(105, 114, 200, 148, { c: C.green }) + arrow(375, 114, 280, 148, { c: C.blue });
       s += F.route([[240, 202], [240, 232], [20, 232], [20, 84], [38, 84]], { c: C.orange, w: 2.2 });
