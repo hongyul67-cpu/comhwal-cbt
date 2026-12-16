@@ -183,7 +183,7 @@ function homeRender() {
     tool: '컴퓨터활용능력 1급 필기', icon: '💻', sub: 'CBT 모의고사 · 실제 시험처럼 풀고 과락·합격까지 자동 판정',
     stats: [{ value: '3과목', label: '컴퓨터·엑셀·액세스' }, { value: '60문항', label: '과목당 20문항' }, { value: '60분', label: '제한 시간' },
             { value: '60점', label: '합격(과락 40)' }].concat(rk && rk.tier ? [{ value: rk.tier.full || rk.tier.name, label: '내 계급', sub: (rk.rp || 0) + ' RP' }] : []),
-    notice: '📌 <b>2027 출제기준(2027-01-01~) 반영</b> — 운영체제는 <b>Windows 11</b>, 1과목에 <b>「인공지능(AI) 기초」</b> 단원이 새로 생겼고 멀티미디어는 용어만 남았어요. 오피스는 2021 그대로예요.',
+    notice: '📌 <b>2027년 1월 1일 이후 시험 대비</b> — 운영체제는 <b>Windows 11</b>, 1과목에 <b>「인공지능(AI) 기초」</b> 내용을 반영한 연습용입니다. 2026년 시험과 범위가 다릅니다.',
     lock: open ? { open: true, title: teacher ? (LOCK_INFO.sem ? '시험 열림 — ' + LOCK_INFO.sem + '학기 교사 코드' : '시험 열림 — 선생님 암호') : '시험 열림 — 이번 주 코드' + (LOCK_INFO.exp ? ' (' + LOCK_INFO.exp.slice(5).replace('-', '/') + ' 전까지)' : '') } : {
       title: '시험은 이번 주 코드를 넣어야 열려요',
       desc: '선생님께 받은 <b>이번 주 코드(8자리)</b>를 넣으세요. 한 번 넣으면 이 기기에서는 그 주 동안 그냥 열려요.<br>' +
@@ -252,7 +252,7 @@ function cbtRun() {
         e: q.ex + (window.EXFIG ? EXFIG.html({ subj: q.subj, q: q.q, a: q.opts[q.ans] && q.opts[q.ans].t, ex: q.ex }) : '') };
     }),
     minutes: prac ? undefined : ex.minutes, calc: true,
-    pass: (rev || prac) ? false : { score: PASS_AVG, subjectMin: FAIL_UNDER, by: 'subjectAvg' },
+    pass: (rev || prac) ? false : { score: PASS_AVG, subjectMin: FAIL_UNDER, by: 'subjectAvg', exactAverage: true },
     subjects: SUBJECTS.map(function (s) { return s.name; }),
     retryText: rev ? '오답 다시 풀기' : '새 문제로 다시',
     onRetry: function () {
@@ -371,9 +371,10 @@ function grade() {
     var p = per[s.key];
     return { key: s.key, name: p.name, correct: p.correct, total: p.total, score: Math.round(p.correct / p.total * 100) };
   });
-  var avg = Math.round(scores.reduce(function (a, x) { return a + x.score; }, 0) / scores.length);
-  var hasFail = scores.some(function (x) { return x.score < FAIL_UNDER; });
-  var pass = !hasFail && avg >= PASS_AVG;
+  var exact = scores.reduce(function (a, x) { return a + x.correct * 100 / x.total; }, 0) / scores.length;
+  var avg = Math.round(exact * 100) / 100;
+  var hasFail = scores.some(function (x) { return x.correct * 100 < x.total * FAIL_UNDER; });
+  var pass = !hasFail && exact >= PASS_AVG;
   var totalCorrect = exam.qs.filter(function (q) { return q.sel === q.ans; }).length;
   return { scores: scores, avg: avg, pass: pass, hasFail: hasFail, totalCorrect: totalCorrect, totalQ: exam.qs.length };
 }

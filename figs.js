@@ -1,8 +1,8 @@
 /* ══════════════════════════════════════════════════════════════
-   이 파일은 「컴활1급 필기 개념게임」(comhwal) 의 figs.js 를 그대로 복사한 것이다 (해설04 · 2026-10-01).
+   이 파일은 「컴활1급 필기 개념게임」(comhwal)의 그림을 바탕으로 CBT 문항에 맞게 교정한 사본이다.
    원본: 컴활1급 필기 개념게임/figs.js  — 커밋 f43bfd5 (2026-10-01)
    이 CBT 는 문제 은행을 개념게임과 함께 쓰므로 그림도 같은 것을 쓴다.
-   ▸ 원본 그림을 고쳤으면 이 파일도 다시 복사한다(키 이름이 바뀌면 exfig.js 의 규칙도 고친다).
+   ▸ 원본 변경은 CBT의 그림·캡션 교정과 대조하여 반영한다. 키가 바뀌면 exfig.js 규칙도 확인한다.
    ▸ 이 CBT 에서만 쓰는 그림 · 해설 연결 규칙은 exfig.js 에 있다.
    ══════════════════════════════════════════════════════════════ */
 /* ══════════════════════════════════════════════════════════════
@@ -161,7 +161,7 @@ var FIGS = (function () {
     } },
 
   gen: { cards: ['세대별 소자', '집적회로(IC)'],
-    cap: '세대별 주요 소자와 집적도 — 세대가 올라갈수록 한 칩에 더 많이 넣는다',
+    cap: '위는 교재에서 예로 든 세대별 주요 소자다. 아래는 집적도가 낮은 것부터 SSI → MSI → LSI → VLSI → ULSI 순이다. 막대 높이는 순서만 나타낸다.',
     draw: function () {
       var s = '', lab = [['1세대', '진공관'], ['2세대', '트랜지스터'], ['3세대', 'IC'], ['4세대', 'LSI'], ['5세대', 'VLSI']];
       lab.forEach(function (v, i) {
@@ -169,7 +169,7 @@ var FIGS = (function () {
         s += box(x, 20, 86, 58, { fill: i === 2 ? C.orangeL : C.blueL, c: i === 2 ? C.orange : C.blue }) +
           t(x + 43, 38, v[0], { a: 'm', size: 14, c: C.sub, halo: false }) + t(x + 43, 60, v[1], { a: 'm', size: 15, b: 1, halo: false });
       });
-      s += arrow(20, 94, 462, 94, { c: C.sub, w: 1.6 }) + t(240, 110, '작고 · 빠르고 · 싸게', { a: 'm', size: 13, c: C.sub });
+      s += arrow(20, 94, 462, 94, { c: C.sub, w: 1.6 }) + t(240, 110, '아래의 집적도 단계와 세대 번호는 일대일로 대응하지 않음', { a: 'm', size: 13, c: C.sub });
       s += t(16, 140, '집적도 — 한 칩에 넣은 소자 수', { size: 15, b: 1 });
       var nm = ['SSI', 'MSI', 'LSI', 'VLSI', 'ULSI'];
       nm.forEach(function (v, i) {
@@ -303,17 +303,17 @@ var FIGS = (function () {
     } },
 
   fixfloat: { cards: ['고정 소수점', '부동 소수점'],
-    cap: '고정 소수점(정수)은 부호+정수, 부동 소수점(실수)은 부호+지수부+가수부 (아래 숫자는 예시)',
+    cap: '고정 소수점은 소수점 위치를 고정한다. 위 그림은 정수로 나타낸 한 예다. 부동 소수점은 부호·지수부·가수부를 쓴다.',
     draw: function () {
-      var s = t(16, 22, '고정 소수점 — 정수', { size: 16, b: 1, c: C.blue });
+      var s = t(16, 22, '고정 소수점 — 정수 예시', { size: 16, b: 1, c: C.blue });
       s += box(16, 36, 50, 38, { fill: C.redL, c: C.red, label: '부호', size: 14, r: 0 }) + box(66, 36, 398, 38, { fill: C.blueL, c: C.blue, label: '정수 부분', size: 15, r: 0 });
-      s += t(16, 92, '범위 좁음 · 계산 빠름 · 음수는 부호와 절대값 / 1의 보수 / 2의 보수', { size: 13, c: C.sub });
+      s += t(16, 92, '위는 부호와 절댓값을 나눠 표시한 예시', { size: 13, c: C.sub });
       s += hdiv(16, 464, 112);
       s += t(16, 138, '부동 소수점 — 실수', { size: 16, b: 1, c: C.green });
       s += box(16, 152, 50, 38, { fill: C.redL, c: C.red, label: '부호', size: 14, r: 0 }) + box(66, 152, 120, 38, { fill: C.orangeL, c: C.orange, label: '지수부', size: 15, r: 0 }) +
         box(186, 152, 278, 38, { fill: C.greenL, c: C.green, label: '가수부', size: 15, r: 0 });
-      s += t(16, 212, '예) 123.4 = 0.1234 × 10³', { size: 15 }) + callout(245, 212, 300, 232, '가수 1234 · 지수 3', { size: 14 });
-      s += t(16, 246, '범위 넓음 · 계산 느림', { size: 13, c: C.sub });
+      s += t(16, 212, '예) 123.4 = 0.1234 × 10³', { size: 15 }) + callout(245, 212, 300, 232, '가수 0.1234 · 지수 3', { size: 14 });
+      s += t(16, 246, '지수에 따라 소수점 위치가 달라짐', { size: 13, c: C.sub });
       return F.svg(480, 262, s);
     } },
 
@@ -422,7 +422,7 @@ var FIGS = (function () {
     } },
 
   hier: { cards: ['기억장치 속도 순서', '캐시 메모리(Cache)'],
-    cap: '기억장치 층 — 위로 갈수록 빠르지만 작고 비싸다. 그래서 층층이 나눠 쓴다',
+    cap: '기억장치 계층에서 위로 갈수록 보통 접근 시간이 짧고 용량은 작으며, 같은 용량당 가격은 높다.',
     draw: function () {
       var s = '', lv = [['레지스터', C.redL, C.red], ['캐시 메모리', C.orangeL, C.orange], ['주기억장치 (RAM)', C.blueL, C.blue], ['보조기억장치 (SSD·HDD)', C.greenL, C.green]];
       function hw(y) { return 30 + (y - 30) * 0.8; }
@@ -490,7 +490,7 @@ var FIGS = (function () {
     } },
 
   disk: { cards: ['접근시간(Access Time)'],
-    cap: '디스크 접근 시간 = ① 탐색(헤드 이동) + ② 회전 지연(섹터가 올 때까지) + ③ 전송',
+    cap: '회전식 하드디스크의 읽기 완료 시간 예시 = 탐색 시간 + 회전 지연 시간 + 전송 시간. 대기 등은 제외한다.',
     draw: function () {
       var s = '', cx = 140, cy = 132;
       [104, 80, 56].forEach(function (r) { s += F.circle(cx, cy, r, { fill: r === 104 ? C.grayL : 'none', c: C.sub, w: 1.2 }); });
@@ -633,7 +633,7 @@ var FIGS = (function () {
 
   /* ─── 정보통신 · 인터넷 ─── */
   tcpip: { cards: ['TCP/IP', '게이트웨이/라우터'],
-    cap: 'TCP 는 자료를 조각(패킷)으로 나누고 다시 조립하며 오류를 확인하고, IP 는 주소를 보고 길을 찾는다',
+    cap: 'TCP는 자료를 세그먼트로 나누고 순서를 맞춰 재조립하며 오류를 확인한다. IP는 주소를 바탕으로 패킷을 전달한다.',
     draw: function () {
       var s = page(16, 70, 58, 72, { fill: C.blueL, c: C.blue }) + t(45, 158, '사진 파일', { a: 'm', size: 13 });
       [0, 1, 2].forEach(function (i) {
@@ -825,7 +825,7 @@ var FIGS = (function () {
     } },
 
   recycle: { cards: ['휴지통'],
-    cap: '휴지통 — 지운 파일을 잠시 보관해 되살릴 수 있다. USB·네트워크 드라이브·Shift+Delete 는 바로 사라진다',
+    cap: 'Windows 파일 탐색기의 기본 설정 예시다. 이동식으로 인식된 USB 메모리나 일반 네트워크 공유에서 지운 파일은 보통 내 PC 휴지통에 들어가지 않는다.',
     draw: function () {
       function bin(x, y) {
         return F.poly([[x, y], [x + 50, y], [x + 44, y + 58], [x + 6, y + 58]], { close: 1, fill: C.blueL, c: C.blue, w: 1.8 }) +
@@ -835,13 +835,13 @@ var FIGS = (function () {
       s += arrow(84, 66, 178, 66, { c: C.ink }) + t(131, 52, 'Delete', { a: 'm', size: 14, b: 1 });
       s += bin(190, 42) + t(215, 118, '휴지통', { a: 'm', size: 14, b: 1, c: C.blue });
       s += F.route([[216, 36], [216, 22], [53, 22], [53, 36]], { c: C.green, w: 2, head: 8 }) + t(135, 12, '복원', { a: 'm', size: 14, b: 1, c: C.green });
-      s += arrow(252, 66, 340, 66, { c: C.sub, w: 1.6 }) + t(296, 52, '비우기', { a: 'm', size: 13, c: C.sub }) + t(396, 66, '완전 삭제', { a: 'm', size: 14, b: 1, c: C.red });
+      s += arrow(252, 66, 340, 66, { c: C.sub, w: 1.6 }) + t(296, 52, '비우기', { a: 'm', size: 13, c: C.sub }) + t(396, 66, '휴지통 밖', { a: 'm', size: 14, b: 1, c: C.red });
       s += hdiv(16, 464, 140);
-      s += t(16, 164, '휴지통에 안 남는 경우', { size: 15, b: 1, c: C.red });
-      [['USB 메모리', 16, 96], ['네트워크 드라이브', 118, 136], ['Shift + Delete', 260, 116], ['DOS 명령', 382, 82]].forEach(function (v) {
+      s += t(16, 164, '내 PC 휴지통을 거치지 않는 예', { size: 15, b: 1, c: C.red });
+      [['이동식 USB', 16, 96], ['네트워크 드라이브', 118, 136], ['Shift + Delete', 260, 116], ['DOS 명령', 382, 82]].forEach(function (v) {
         s += box(v[1], 180, v[2], 34, { fill: C.redL, c: C.red, label: v[0], size: 13 });
       });
-      s += t(240, 234, '→ 곧바로 완전 삭제', { a: 'm', size: 13, c: C.red });
+      s += t(240, 234, '→ 내 PC 휴지통에서 복원할 수 없음', { a: 'm', size: 13, c: C.red });
       return F.svg(480, 262, F.g(s, { y: 12 }));
     } },
 
@@ -904,11 +904,11 @@ var FIGS = (function () {
     } },
 
   sound: { cards: ['사운드 파일 형식'],
-    cap: 'WAV 는 소리를 그대로(무압축), MIDI 는 연주 정보(악보)만, MP3 는 손실 압축',
+    cap: '표준 MIDI는 음의 높이·길이 등 연주 정보를 기록한다. WAV는 무압축 PCM을 담은 예시이며 MP3는 손실 압축 방식이다.',
     draw: function () {
       var s = '';
       function wave(x0, y0, w, amp) { var p = []; for (var i = 0; i <= 60; i++) p.push([x0 + i * w / 60, y0 + amp * Math.sin(i * 0.9) * Math.sin(i * 0.13 + 0.4)]); return F.poly(p, { c: C.blue, w: 2 }); }
-      s += t(16, 42, 'WAV', { size: 17, b: 1, c: C.blue }) + box(96, 18, 200, 48, { fill: C.blueL, c: C.blue, r: 4 }) + wave(104, 42, 184, 18);
+      s += t(16, 42, 'WAV (PCM)', { size: 17, b: 1, c: C.blue }) + box(96, 18, 200, 48, { fill: C.blueL, c: C.blue, r: 4 }) + wave(104, 42, 184, 18);
       s += t(308, 34, '소리를 그대로 · 무압축', { size: 13 }) + t(308, 54, '파일이 크다', { size: 13, c: C.sub });
       s += t(16, 110, 'MIDI', { size: 17, b: 1, c: C.green }) + box(96, 86, 200, 48, { fill: C.greenL, c: C.green, r: 4 });
       for (var k = 0; k < 5; k++) s += line(104, 94 + k * 8, 288, 94 + k * 8, { c: C.green, w: 0.8 });
@@ -933,11 +933,11 @@ var FIGS = (function () {
     } },
 
   stream: { cards: ['스트리밍(Streaming)'],
-    cap: '다운로드는 다 받아야 재생하고, 스트리밍은 받으면서 바로 재생한다',
+    cap: '파일 전체를 저장한 뒤 재생하는 경우와 데이터를 받으면서 재생하는 스트리밍을 비교한 예다.',
     draw: function () {
       var s = t(16, 24, '내려받아 재생', { size: 15, b: 1 });
       s += box(16, 38, 380, 26, { fill: C.blueL, c: C.blue, r: 13 }) + t(410, 51, '100%', { size: 14, b: 1, c: C.blue });
-      s += t(16, 86, '끝까지 받은 뒤에야 ▶', { size: 13, c: C.sub });
+      s += t(16, 86, '저장 후 재생한 예 ▶', { size: 13, c: C.sub });
       s += hdiv(16, 464, 108);
       s += t(16, 132, '스트리밍', { size: 15, b: 1, c: C.green });
       s += box(16, 146, 380, 26, { fill: '#fff', c: C.grayM, r: 13 }) + box(16, 146, 160, 26, { fill: C.greenL, c: C.green, r: 13 });
@@ -990,7 +990,7 @@ var FIGS = (function () {
     } },
 
   firewall: { cards: ['방화벽(Firewall)'],
-    cap: '방화벽 — 밖에서 들어오는 불법 침입은 막지만, 안에서 밖으로 새어 나가는 정보는 막기 어렵다',
+    cap: '방화벽 — 들어오고 나가는 통신에 각각 규칙을 적용한다. 허용한 통신으로도 정보가 유출될 수 있다',
     draw: function () {
       var s = t(80, 22, '내부망', { a: 'm', size: 15, b: 1, c: C.blue }) + t(400, 22, '인터넷(외부)', { a: 'm', size: 15, b: 1, c: C.red });
       s += pc(60, 76, {}) + pc(110, 136, {}) + pc(56, 188, {});
@@ -1000,8 +1000,8 @@ var FIGS = (function () {
       }
       s += t(242, 244, '방화벽', { a: 'm', size: 15, b: 1, c: C.orange });
       s += person(420, 90, { c: C.red, fill: C.redL });
-      s += arrow(396, 84, 276, 84, { c: C.red, w: 2.4 }) + cross(292, 64) + t(340, 60, '침입 차단', { a: 'm', size: 14, b: 1, c: C.red });
-      s += arrow(136, 150, 420, 170, { c: C.purple, w: 2, dash: '6 4' }) + t(340, 196, '안 → 밖 유출은', { a: 'm', size: 13, c: C.purple }) + t(340, 216, '막기 어렵다', { a: 'm', size: 13, b: 1, c: C.purple });
+      s += arrow(396, 84, 276, 84, { c: C.red, w: 2.4 }) + cross(292, 64) + t(340, 60, '수신 차단 예', { a: 'm', size: 14, b: 1, c: C.red });
+      s += arrow(136, 150, 420, 170, { c: C.purple, w: 2, dash: '6 4' }) + t(340, 196, '내부 → 외부', { a: 'm', size: 13, c: C.purple }) + t(340, 216, '송신 허용 예', { a: 'm', size: 13, b: 1, c: C.purple });
       return F.svg(480, 260, s);
     } },
 
@@ -1072,7 +1072,7 @@ var FIGS = (function () {
 
   /* ─── PC 관리 ─── */
   defrag: { cards: ['디스크 조각 모음', '디스크 정리'],
-    cap: '디스크 정리는 필요 없는 파일을 지워 공간을, 조각 모음은 흩어진 조각을 모아 속도를 얻는다',
+    cap: '디스크 정리는 불필요한 파일을 지워 공간을 확보한다. HDD의 조각 모음은 헤드 이동을 줄인다. SSD는 수동으로 자주 조각 모음할 필요가 없으며 자동 최적화에는 TRIM 등이 쓰인다.',
     draw: function () {
       function row(x, y, arr) {
         var o = '', col = { A: C.blue, a: C.blueL, J: C.grayM, B: C.green, _: '#fff' };
@@ -1084,8 +1084,8 @@ var FIGS = (function () {
       s += box(40, 150, 20, 14, { fill: C.grayM, c: C.sub, r: 0, w: 1 }) + t(66, 157, '= 임시 파일·휴지통', { size: 13, c: C.sub });
       s += t(118, 186, '필요 없는 파일 삭제', { a: 'm', size: 13 }) + t(118, 212, '빈 공간 ↑', { a: 'm', size: 16, b: 1, c: C.orange, ans: true });
       s += row(262, 44, 'A_B_A__B_') + arrow(362, 80, 362, 108, { c: C.sub, w: 1.6 }) + row(262, 112, 'AABB_____');
-      s += t(362, 186, '흩어진 조각을 모음', { a: 'm', size: 13 }) + t(362, 212, '읽는 속도 ↑', { a: 'm', size: 16, b: 1, c: C.blue, ans: true });
-      s += t(362, 240, '공간은 늘지 않음 · SSD 는 불필요', { a: 'm', size: 13, c: C.sub });
+      s += t(362, 186, '흩어진 조각을 모음', { a: 'm', size: 13 }) + t(362, 212, '헤드 이동 감소', { a: 'm', size: 16, b: 1, c: C.blue, ans: true });
+      s += t(362, 240, 'HDD 예시 · 빈 공간은 그대로', { a: 'm', size: 13, c: C.sub });
       return F.svg(480, 258, s);
     } },
 
@@ -1103,7 +1103,7 @@ var FIGS = (function () {
     } },
 
   boot: { cards: ['BIOS'],
-    cap: '부팅 — 전원을 켜면 BIOS 가 하드웨어를 점검(POST)하고 부팅 순서대로 운영체제를 불러온다. 설정은 CMOS 에',
+    cap: '전통적인 BIOS 방식의 예다. BIOS가 하드웨어를 점검한 뒤 부팅 순서에 따라 시동 프로그램을 찾는다. CMOS에 설정을 저장하는 구성을 나타냈다.',
     draw: function () {
       var s = '', st = [['전원 ON', 'sub'], ['BIOS\nPOST 점검', 'orange'], ['부팅 순서\nSSD → USB', 'blue'], ['운영체제\n불러옴', 'green']];
       st.forEach(function (v, i) {
@@ -1166,7 +1166,7 @@ var FIGS = (function () {
     } },
 
   ctrlmove: { cards: ['셀 빠른 이동'],
-    cap: 'Ctrl+Home 은 A1 로, Ctrl+End 는 데이터의 마지막 셀로, Ctrl+방향키는 이어진 데이터의 끝으로',
+    cap: '틀 고정·창 분할이 없는 예다. Ctrl+Home은 A1로, Ctrl+End는 데이터나 서식이 적용된 사용 범위의 오른쪽 아래 셀로 이동한다.',
     draw: function () {
       var rows = [];
       for (var r = 0; r < 6; r++) { var row = []; for (var c = 0; c < 5; c++) row.push({ v: '', fill: (r >= 1 && r <= 4 && c >= 1 && c <= 4) ? C.grayL : '#fff' }); rows.push(row); }
@@ -1180,7 +1180,7 @@ var FIGS = (function () {
       s += box(cx(4) - 28, cy(4) - 16, 56, 32, { fill: 'none', c: C.purple, w: 2.4, r: 0 });
       s += t(340, 50, 'Ctrl + Home', { size: 15, b: 1, c: C.blue }) + t(340, 70, '→ A1', { size: 13 });
       s += t(340, 110, 'Ctrl + →', { size: 15, b: 1, c: C.green }) + t(340, 130, '→ 이어진 데이터 끝', { size: 13 });
-      s += t(340, 170, 'Ctrl + End', { size: 15, b: 1, c: C.purple }) + t(340, 190, '→ 데이터 마지막 셀', { size: 13 });
+      s += t(340, 170, 'Ctrl + End', { size: 15, b: 1, c: C.purple }) + t(340, 190, '→ 사용 범위의 끝', { size: 13 });
       s += t(34, 250, '● 지금 있는 셀 · 회색 = 데이터', { size: 13, c: C.sub });
       return F.svg(480, 266, s);
     } },
@@ -1233,7 +1233,7 @@ var FIGS = (function () {
     } },
 
   names: { cards: ['이름 정의'],
-    cap: '이름 정의 — 범위에 이름을 붙여 수식에 쓴다. 첫 글자는 문자나 _, 공백·셀 주소 모양은 안 된다',
+    cap: '이름 정의로 범위에 이름을 붙여 수식에 쓴다. 문자·밑줄·역슬래시로 시작할 수 있다. 공백은 넣을 수 없고 셀 주소와 같은 이름은 쓸 수 없다.',
     draw: function () {
       var s = box(16, 12, 96, 28, { fill: '#fff', c: C.blue, r: 2, w: 2, label: '점수', size: 15 }) + t(122, 26, '← 이름 상자', { size: 13, c: C.sub });
       s += sheet(16, 50, [['김철수', '90'], ['이영희', '85'], ['박민수', '70']], { cw: 76, rh: 30 });
@@ -1248,9 +1248,9 @@ var FIGS = (function () {
     } },
 
   prec: { cards: ['연산자 우선순위'],
-    cap: '연산자 우선순위 — 참조 > 산술 > 문자열 결합(&) > 비교. 산술 안에서는 %·^ 다음 곱·나눗셈, 그다음 덧·뺄셈',
+    cap: '참조 → 산술 → 문자열 결합(&) → 비교 순이다. 산술에서 부호를 바꾸는 단항 음수가 백분율과 거듭제곱보다 앞선다.',
     draw: function () {
-      var st = [['① 참조', ': (범위)  공백  , (여러 범위)', 'purple'], ['② 산술', '%  ^  × ÷  + −', 'blue'], ['③ 문자열 결합', '&', 'green'], ['④ 비교', '=  >  <  >=  <=  <>', 'orange']];
+      var st = [['① 참조', ': (범위)  공백  , (여러 범위)', 'purple'], ['② 산술', '부호 −   %   ^   × ÷   + −', 'blue'], ['③ 문자열 결합', '&', 'green'], ['④ 비교', '=  >  <  >=  <=  <>', 'orange']];
       var s = '';
       st.forEach(function (v, i) {
         var x = 16 + i * 34, y = 16 + i * 48;
@@ -1369,7 +1369,7 @@ var FIGS = (function () {
       s += arrow(cx0 - 30, y0 + 40, cx0 - 30, y0 + 90, { c: C.blue, w: 2 }) + t(348, 90, '① 첫 열에서 찾기', { size: 14, c: C.blue, b: 1 });
       s += arrow(cx0 + 24, y0 + 88, cx0 + 150, y0 + 88, { c: C.orange, w: 2.4 }) + t(348, 116, '② 3번째 열 → 300', { size: 14, b: 1, c: C.orange })   /* 오른쪽 끝이 잘려 왼쪽으로 (12-08 검수) */;
       s += box(360, 170, 110, 60, { fill: C.grayL, c: C.sub, r: 6 }) + t(415, 188, '0', { a: 'm', size: 16, b: 1, halo: false }) + t(415, 210, '정확히 일치', { a: 'm', size: 13, halo: false, ans: true });
-      s += t(240, 262, '표 범위는 $ 로 고정 · 가로 표는 HLOOKUP', { a: 'm', size: 13, c: C.sub });
+      s += t(240, 262, '복사 시 범위 고정 예시  $A$2:$C$4', { a: 'm', size: 13, c: C.sub });
       return F.svg(480, 278, s);
     } },
 
@@ -1552,7 +1552,7 @@ var FIGS = (function () {
 
   /* ─── 데이터 분석 ─── */
   pivot: { cards: ['피벗 테이블', '부분합 vs 피벗'],
-    cap: '피벗 테이블 — 필드를 필터·행·열·값 네 영역에 끌어 놓으면 요약표가 된다. 자동 갱신이 꺼져 있으면 새로 고침 (숫자는 예시)',
+    cap: '필터·행·열·값 영역으로 요약표를 만든다. 날짜는 월·분기로 그룹화할 수 있다. 값은 합계·평균 등으로 요약한다. 자동 갱신이 꺼져 있으면 새로 고침한다.',
     draw: function () {
       var s = t(16, 20, '필드 목록', { size: 13, b: 1, c: C.sub });
       ['학과', '학년', '성별', '점수'].forEach(function (v, i) { s += box(16 + i * 50, 30, 46, 26, { fill: '#fff', c: C.sub, r: 4, w: 1.2, label: v, size: 13 }); });
@@ -1625,7 +1625,7 @@ var FIGS = (function () {
     } },
 
   consol: { cards: ['통합'],
-    cap: '통합 — 여러 시트·범위의 같은 항목을 하나로 모아 합계·평균을 낸다 (숫자는 예시)',
+    cap: '항목 기준 통합은 첫 행이나 왼쪽 열의 제목으로 같은 항목을 모아 합계나 평균을 낸다. 위치나 순서가 달라도 제목은 일치해야 한다.',
     draw: function () {
       var s = '', M = [['1월', '10', '5'], ['2월', '20', '5'], ['3월', '30', '10']];
       M.forEach(function (m, i) {
@@ -1715,7 +1715,7 @@ var FIGS = (function () {
     } },
 
   printpage: { cards: ['페이지 설정', '인쇄 제목', '머리글/바닥글'],
-    cap: '인쇄 제목(반복할 행)을 정하면 모든 쪽에 제목 행이 나온다. 머리글·바닥글은 쪽마다 위·아래에',
+    cap: '인쇄 제목은 쪽마다 반복할 행·열을 지정한다. 페이지 설정의 시트 탭에서 인쇄 영역과 눈금선 인쇄 여부도 정할 수 있다.',
     draw: function () {
       function pg(x, n, rows) {
         var o = box(x, 30, 150, 206, { fill: '#fff', c: C.ink, r: 2, w: 1.4 });
@@ -1730,7 +1730,7 @@ var FIGS = (function () {
       s += callout(176, 45, 350, 40, '머리글', { size: 14, tc: C.purple, c: C.purple, ans: true });
       s += callout(326, 73, 350, 86, '인쇄 제목', { size: 14, b: 1, tc: C.blue, c: C.blue, ans: true }) + t(356, 106, '(반복할 행)', { size: 13, c: C.blue, ans: true });
       s += callout(326, 219, 350, 212, '바닥글', { size: 14, tc: C.purple, c: C.purple, ans: true });
-      s += t(356, 146, '용지 방향 · 배율', { size: 13 }) + t(356, 166, '여백 · 인쇄 영역', { size: 13 }) + t(356, 186, '→ 페이지 설정', { size: 13, b: 1 });
+      s += t(356, 146, '시트 탭 · 눈금선', { size: 13 }) + t(356, 166, '인쇄 영역 설정', { size: 13 }) + t(356, 186, '→ 페이지 설정', { size: 13, b: 1 });
       return F.svg(480, 264, s);
     } },
 
@@ -1755,7 +1755,7 @@ var FIGS = (function () {
 
   /* ─── DB 개념 · 시스템 ─── */
   dbshare: { cards: ['데이터베이스 정의', 'DBMS', 'DB 장점'],
-    cap: '부서마다 따로 두던 파일(같은 자료가 중복) → DBMS 를 거쳐 통합된 데이터베이스 하나를 함께 쓴다',
+    cap: 'DBMS는 데이터베이스 관리 시스템이다. 자료 구조를 정의하고, 자료를 조회·수정하며, 접근 권한 등을 제어해 여러 부서가 자료를 함께 쓴다.',
     draw: function () {
       var s = t(118, 22, '따로따로 파일', { a: 'm', size: 15, b: 1, c: C.red }) + t(362, 22, '데이터베이스', { a: 'm', size: 15, b: 1, c: C.blue }) + divider(240, 12, 240);
       ['교무부', '취업부', '행정실'].forEach(function (v, i) {
@@ -1807,9 +1807,9 @@ var FIGS = (function () {
     } },
 
   sqlkind: { cards: ['DDL(정의어)', 'DML(조작어)', 'DCL(제어어)'],
-    cap: 'SQL 세 갈래 — DDL 은 표의 틀(구조)을, DML 은 안의 자료를, DCL 은 권한·보안을 다룬다',
+    cap: '이 교재에서 DDL은 구조 정의, DML은 자료 조회·조작, DCL은 권한 제어를 다룬다. 트랜잭션의 확정·취소를 TCL로 구분하기도 한다.',
     draw: function () {
-      var s = '', P = [['DDL', '정의어 — 구조', 'CREATE · ALTER · DROP', 'blue'], ['DML', '조작어 — 데이터', 'SELECT · INSERT\nUPDATE · DELETE', 'green'], ['DCL', '제어어 — 권한', 'GRANT · REVOKE\nCOMMIT · ROLLBACK', 'orange']];
+      var s = '', P = [['DDL', '정의어 — 구조', 'CREATE · ALTER · DROP', 'blue'], ['DML', '조작어 — 데이터', 'SELECT · INSERT\nUPDATE · DELETE', 'green'], ['DCL', '제어어 — 권한', 'GRANT · REVOKE', 'orange']];
       P.forEach(function (p, i) {
         var x = 12 + i * 156;
         s += t(x + 70, 22, p[0], { a: 'm', size: 18, b: 1, c: C[p[3]] }) + t(x + 70, 44, p[1], { a: 'm', size: 13 });
@@ -1825,7 +1825,7 @@ var FIGS = (function () {
 
   /* ─── 테이블 · 필드 ─── */
   tableparts: { cards: ['테이블', '기본 키(Primary Key)'],
-    cap: '테이블 — 열이 필드, 행이 레코드. 기본 키는 레코드를 하나로 구별하는 필드(중복·빈 값 불가)',
+    cap: '테이블의 열은 필드, 행은 레코드다. 기본 키는 한 필드 또는 여러 필드의 조합이며 값이 중복되거나 Null이면 안 된다. 이를 개체 무결성이라고 한다.',
     draw: function () {
       var rows = [[{ v: '학번', fill: C.orangeL, b: 1 }, { v: '이름', fill: C.grayL, b: 1 }, { v: '학과', fill: C.grayL, b: 1 }, { v: '연락처', fill: C.grayL, b: 1 }],
         ['2601', '김철수', '기계', '010-…'], [{ v: '2602', fill: C.blueL }, { v: '이영희', fill: C.blueL }, { v: '전자', fill: C.blueL }, { v: '010-…', fill: C.blueL }], ['2603', '박민수', '기계', '010-…']];
@@ -1838,7 +1838,7 @@ var FIGS = (function () {
     } },
 
   autonum: { cards: ['일련 번호(AutoNumber)'],
-    cap: '일련 번호 — 레코드를 추가하면 저절로 1씩 커진다. 지운 번호는 다시 쓰지 않고, 사람이 고칠 수 없다',
+    cap: '일련 번호의 새 값 속성을 증분으로 설정한 예다. 새 레코드에 번호가 자동으로 붙으며 중간에 번호가 빠질 수 있다. 난수 설정도 가능하다.',
     draw: function () {
       var s = grid(20, 30, [[{ v: '번호', b: 1, fill: C.grayL }, { v: '품목', b: 1, fill: C.grayL }], ['1', '볼트'], ['2', '너트'], [{ v: '3', fill: C.redL, tc: C.red }, { v: '와셔', fill: C.redL, tc: C.red }]], { cw: [70, 90], rh: 32 });
       s += line(24, 142, 176, 142, { c: C.red, w: 2 }) + t(190, 142, '삭제', { size: 14, b: 1, c: C.red });
@@ -1943,7 +1943,7 @@ var FIGS = (function () {
     } },
 
   fk: { cards: ['외래 키(Foreign Key)', '개체 무결성', '참조 무결성'],
-    cap: '외래 키는 다른 표의 기본 키를 가리켜 두 표를 잇는다. 참조 무결성 — 기본 표에 없는 값은 넣을 수 없다',
+    cap: '참조 무결성이 적용된 예다. 입력한 외래 키는 부모 표에 있어야 하며, 선택 필드라면 Null도 가능하다. 연쇄 업데이트를 켜면 부모 키 변경이 관련 외래 키에 반영된다.',
     draw: function () {
       var s = t(20, 22, '학생', { size: 15, b: 1 }) + t(280, 22, '수강', { size: 15, b: 1 });
       s += grid(20, 32, [[{ v: '학번 🔑', fill: C.orangeL, b: 1 }, { v: '이름', fill: C.grayL, b: 1 }], ['2601', '김철수'], ['2602', '이영희']], { cw: [90, 90], rh: 32 });
@@ -2049,7 +2049,7 @@ var FIGS = (function () {
     } },
 
   distinct: { cards: ['DISTINCT / LIKE'],
-    cap: 'DISTINCT 는 중복을 없애고, LIKE 는 패턴으로 찾는다 — 액세스에서 * 는 여러 글자, ? 는 한 글자',
+    cap: 'DISTINCT는 조회 결과의 중복 행을 없앤다. Access의 ANSI-89 모드에서는 LIKE 패턴의 *가 0글자 이상, ?가 한 글자를 뜻한다.',
     draw: function () {
       var s = t(118, 22, 'SELECT DISTINCT 학과', { a: 'm', size: 14, b: 1, c: C.blue }) + t(362, 22, 'WHERE 이름 LIKE "김*"', { a: 'm', size: 14, b: 1, c: C.green }) + divider(240, 12, 220);
       ['기계', '전자', '기계', '전기', '전자'].forEach(function (v, i) { s += box(26, 38 + i * 28, 70, 28, { fill: i === 2 || i === 4 ? C.redL : '#fff', c: C.grayM, r: 0, w: 1.2, label: v, size: 14, b: 0, lc: i === 2 || i === 4 ? C.red : C.ink }); });
@@ -2059,7 +2059,7 @@ var FIGS = (function () {
         var y = 52 + i * 34;
         s += box(290, y - 14, 90, 28, { fill: v[1] ? C.greenL : '#fff', c: C.grayM, r: 0, w: 1.2, label: v[0], size: 14, b: 0 }) + (v[1] ? check(404, y) : cross(404, y));
       });
-      s += t(362, 206, '* 여러 글자 · ? 한 글자', { a: 'm', size: 13, c: C.sub });
+      s += t(362, 206, '* 0글자 이상 · ? 한 글자', { a: 'm', size: 13, c: C.sub });
       return F.svg(480, 222, s);
     } },
 
